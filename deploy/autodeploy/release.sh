@@ -44,6 +44,7 @@ for directory in logs app; do
 done
 # Bootstrap and compiled views are release-local.
 chmod 2775 bootstrap/cache storage/framework/views
+umask 027
 php8.5 artisan package:discover --no-interaction
 php8.5 artisan optimize --no-interaction
 if [[ -n "$previous" ]]; then
@@ -51,7 +52,7 @@ if [[ -n "$previous" ]]; then
     umask 077
     pg_dump --format=custom --no-password --file="$root/backups/pre-$sha.dump.tmp" openboard
     mv "$root/backups/pre-$sha.dump.tmp" "$root/backups/pre-$sha.dump"
-    umask 022
+    umask 027
 fi
 php8.5 artisan migrate --force --no-interaction
 
