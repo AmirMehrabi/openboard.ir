@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\JalaliDate;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
@@ -44,6 +46,29 @@ class LiveBoardTest extends TestCase
         $this->get($url)->assertRedirect('/');
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
         $this->get('/submit')->assertOk();
+    }
+
+    public function test_authentication_mail_is_persian_with_an_embedded_logo_and_plain_text(): void
+    {
+        app()->setLocale('en');
+        $user = User::factory()->unverified()->create();
+        $transport = Mail::getSymfonyTransport();
+        $user->sendEmailVerificationNotification();
+        $user->notify(new ResetPassword('test-reset-token'));
+
+        $verification = $transport->messages()[0]->getOriginalMessage();
+        $reset = $transport->messages()[1]->getOriginalMessage();
+        foreach ([$verification, $reset] as $email) {
+            $this->assertStringContainsString('lang="fa" dir="rtl"', $email->getHtmlBody());
+            $this->assertStringContainsString('cid:', $email->getHtmlBody());
+            $this->assertSame('image/png', $email->getAttachments()[0]->getMediaType().'/'.$email->getAttachments()[0]->getMediaSubtype());
+            $this->assertStringContainsString('اوپن‌بورد', $email->getTextBody());
+        }
+
+        $this->assertSame('تأیید نشانی ایمیل در اوپن‌بورد', $verification->getSubject());
+        $this->assertStringContainsString('signature=', $verification->getTextBody());
+        $this->assertSame('بازنشانی گذرواژهٔ اوپن‌بورد', $reset->getSubject());
+        $this->assertStringContainsString('/reset-password/test-reset-token?email=', $reset->getTextBody());
     }
 
     public function test_live_post_and_nested_comment_round_trip(): void
