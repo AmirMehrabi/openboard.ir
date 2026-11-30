@@ -60,8 +60,8 @@ switch() {
     mv -Tf "$root/.current.$$" "$root/current"
 }
 switch "$release"
-if ! curl --silent --show-error --fail --retry 4 --retry-connrefused     --max-time 12 --resolve openboard.ir:443:127.0.0.1 https://openboard.ir/up >/dev/null ||
-   ! curl --silent --show-error --fail --max-time 12     --resolve openboard.ir:443:127.0.0.1 https://openboard.ir/ >/dev/null; then
+if ! curl --silent --show-error --fail --retry 4 --retry-connrefused     --max-time 12 -H 'Host: openboard.ir' http://127.0.0.1:9088/up >/dev/null ||
+   ! curl --silent --show-error --fail --max-time 12     -H 'Host: openboard.ir' http://127.0.0.1:9088/ >/dev/null; then
     if [[ -n "$previous" ]]; then
         switch "$previous"
     else
