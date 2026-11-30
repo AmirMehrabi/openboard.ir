@@ -26,7 +26,7 @@
 
         <div class="ms-2 border-s border-line ps-3 sm:ps-4">
             @if (! $comment->hidden_at)
-                <p dir="auto" class="my-1 [text-align:match-parent] text-sm leading-[1.8] whitespace-pre-wrap wrap-anywhere">{{ $comment->body }}</p>
+                <x-board-text :text="$comment->body" class="my-1 [text-align:match-parent] text-sm leading-[1.8]" />
             @endif
             <div class="flex flex-wrap items-start gap-x-3 gap-y-1 text-xs text-muted">
                 @if ($canReply)

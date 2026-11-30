@@ -29,7 +29,7 @@
                 @endif
             </div>
             @if ($item->body)
-                <p dir="auto" class="mt-2 text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere">{{ $item->body }}</p>
+                <x-board-text :text="$item->body" class="mt-2 text-sm leading-relaxed" />
             @endif
             <x-board-report :post="$item->id" />
             @if (session('status'))<p role="status" class="text-xs">{{ session('status') }}</p>@endif

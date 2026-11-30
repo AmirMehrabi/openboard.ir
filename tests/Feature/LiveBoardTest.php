@@ -86,6 +86,30 @@ class LiveBoardTest extends TestCase
         $this->get('/item/'.$id)->assertOk()->assertSeeInOrder(['First answer', 'Nested answer']);
     }
 
+    public function test_pasted_urls_are_linked_in_posts_and_comments_with_html_escaped(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->post('/submit', ['type' => 'ask', 'title' => 'URLs', 'body' => 'بخوانید (https://example.org/a_(b))، <b>نمونه</b>'])->assertRedirect();
+        $id = DB::table('submissions')->value('id');
+        $this->post('/item/'.$id.'/comments', ['body' => 'https://example.net/?a=1&b=2. <script>alert(1)</script>'])->assertRedirect();
+
+        $this->get('/item/'.$id)->assertOk()
+            ->assertSee('href="https://example.org/a_(b)"', false)
+            ->assertSee('href="https://example.net/?a=1&amp;b=2"', false)
+            ->assertSee('rel="ugc nofollow"', false)
+            ->assertSee('&lt;b&gt;نمونه&lt;/b&gt;', false)
+            ->assertDontSee('<script>alert(1)</script>', false);
+    }
+
+    public function test_guidelines_show_the_openboard_rules_in_persian(): void
+    {
+        $this->get('/guidelines?lang=fa')->assertOk()
+            ->assertSeeText('چه چیزی بفرستیم؟')
+            ->assertSeeText('هنگام ارسال مطلب')
+            ->assertSeeText('در گفتگو')
+            ->assertSeeText('با الهام از راهنمای هکر نیوز');
+    }
+
     public function test_paginated_replies_keep_their_earlier_parent_context(): void
     {
         $member = User::factory()->create();
