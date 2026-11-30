@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+
+@font-face {
+    font-family: 'Dastkhat Bar';
+    src: url('../fonts/DastkhatBar-Variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@theme {
+    --font-sans: 'Dastkhat Bar', 'Ravi', 'Dana', 'Estedad', 'Vazirmatn', ui-sans-serif, system-ui, sans-serif;
+    --color-ink: #000c1c;
+    --color-brand: #0069ff;
+    --color-brand-hover: #0050d0;
+    --color-wash: #f5f8fd;
+    --color-paper: #fafcff;
+    --color-line: #dbe5f2;
+    --color-muted: #475569;
+    --container-feed: 60rem;
+}
+
+@layer base {
+    :focus-visible {
+        outline: 2px solid var(--color-brand-hover);
+        outline-offset: 2px;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+}
+
+@layer components {
+    .feed-nav-link {
+        @apply inline-flex min-h-8 items-center px-2 text-xs font-semibold whitespace-nowrap text-muted hover:text-brand-hover;
+    }
+
+    .feed-nav-link[aria-current='page'] {
+        @apply text-brand-hover underline underline-offset-4;
+    }
+
+    .icon-control {
+        @apply inline-flex size-6 shrink-0 items-center justify-center text-muted enabled:cursor-pointer enabled:hover:bg-wash enabled:hover:text-brand-hover disabled:text-slate-400 aria-pressed:text-brand-hover aria-pressed:[&_svg]:stroke-[3];
+    }
+
+    .pagination-link {
+        @apply inline-flex min-h-8 items-center px-1 font-semibold text-brand-hover hover:underline;
+    }
+}

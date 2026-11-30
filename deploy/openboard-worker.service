@@ -1,0 +1,15 @@
+[Unit]
+Description=OpenBoard queue worker
+After=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/srv/openboard/current
+ExecStart=/usr/bin/php8.5 artisan queue:work --sleep=3 --tries=3 --timeout=60
+Restart=on-failure
+KillSignal=SIGTERM
+TimeoutStopSec=75
+
+[Install]
+WantedBy=multi-user.target

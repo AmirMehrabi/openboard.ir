@@ -1,0 +1,14 @@
+[Unit]
+Description=Activate the latest OpenBoard master release
+After=network-online.target nginx.service postgresql.service
+ConditionPathExists=/srv/openboard/inbox/pending
+
+[Service]
+Type=oneshot
+User=openboard-deploy
+Group=openboard-run
+WorkingDirectory=/srv/openboard
+ExecStart=/usr/local/lib/openboard/release.sh
+TimeoutStartSec=20min
+NoNewPrivileges=true
+PrivateTmp=true

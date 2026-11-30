@@ -1,0 +1,11 @@
+[Unit]
+Description=Check OpenBoard's deployment inbox
+
+[Timer]
+OnBootSec=15s
+OnUnitInactiveSec=15s
+OnCalendar=minutely
+AccuracySec=2s
+
+[Install]
+WantedBy=timers.target

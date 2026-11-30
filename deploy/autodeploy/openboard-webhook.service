@@ -1,0 +1,16 @@
+[Unit]
+Description=OpenBoard GitHub webhook
+After=network.target
+
+[Service]
+User=openboard-hook
+ExecStart=/usr/bin/python3 /usr/local/lib/openboard/webhook.py
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/srv/openboard/inbox
+
+[Install]
+WantedBy=multi-user.target
