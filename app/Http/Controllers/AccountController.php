@@ -45,7 +45,9 @@ class AccountController extends Controller
     {
         $credentials = $request->validate(['email' => ['required', 'email', 'max:254'], 'password' => ['required', 'string', 'max:72']]);
         $credentials['email'] = mb_strtolower($credentials['email']);
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        $guard = Auth::guard('web');
+        $guard->setRememberDuration(config('session.lifetime'));
+        if (! $guard->attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }
         $request->session()->regenerate();

@@ -1,6 +1,6 @@
 # Launch status
 
-The live application currently supports bilingual feeds and discussions, verified member accounts, password reset, link and text submissions, nested comments, bookmarks, search, public activity profiles, in-app reply notifications, public RSS, report review, moderation second factor, and staged voting and ranking.
+The live application currently supports bilingual feeds and discussions, verified member accounts, password reset, link and text submissions, nested comments, bookmarks, search, public activity profiles, in-app reply notifications, public RSS, moderator report review, and staged voting and ranking.
 
 Before public deployment, verify the staging install on PostgreSQL and Redis, SMTP delivery, DNS and TLS, backup restoration, and operational monitoring. Publish owner-approved privacy and terms documents.
 

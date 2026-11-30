@@ -5,23 +5,36 @@ use App\Services\BoardRanking;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
-use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 
 Artisan::command('board:rank {--reconcile : Repair vote totals from valid ballots}', function (BoardRanking $ranking): void {
     $ranking->refresh($this->option('reconcile'));
 })->purpose('Refresh submission rankings and optionally reconcile ballots');
 
-Artisan::command('board:moderator {email}', function (string $email, TwoFactorAuthenticationProvider $provider): int {
-    $user = User::query()->where('email', mb_strtolower($email))->first();
-    if (! $user?->hasVerifiedEmail()) {
-        $this->error('A verified member with that email is required.');
+Artisan::command('board:moderator {email?} {--only-user}', function (?string $email = null): int {
+    if ($this->option('only-user') && $email === null) {
+        $accounts = User::query()->limit(2)->get();
+        if ($accounts->count() !== 1) {
+            $this->error('Exactly one account is required for --only-user.');
+
+            return 1;
+        }
+        $user = $accounts->first();
+    } elseif ($email !== null && ! $this->option('only-user')) {
+        $user = User::query()->where('email', mb_strtolower($email))->first();
+    } else {
+        $this->error('Provide either an email or --only-user.');
 
         return 1;
     }
-    $secret = $provider->generateSecretKey(32);
-    $user->forceFill(['moderator' => true, 'moderator_secret' => $secret])->save();
-    $this->info('Add this time-based secret to the moderator’s authenticator. It is shown once.');
-    $this->line($secret);
+
+    if (! $user?->hasVerifiedEmail()) {
+        $this->error('A verified account is required.');
+
+        return 1;
+    }
+
+    $user->forceFill(['moderator' => true])->save();
+    $this->info('Moderator access granted.');
 
     return 0;
 })->purpose('Grant moderator access to a verified member');

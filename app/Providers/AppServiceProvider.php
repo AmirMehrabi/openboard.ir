@@ -31,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
         ));
 
         Gate::define('moderate', fn (User $user): bool => $user->hasVerifiedEmail()
-            && (bool) $user->moderator && $user->moderator_secret !== null);
+            && (bool) $user->moderator);
     }
 
     private function authMail(string $type, string $url, int $minutes): MailMessage

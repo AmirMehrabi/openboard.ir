@@ -64,7 +64,6 @@ Route::middleware([BoardLocale::class, 'auth.session'])->group(function (): void
 
     Route::middleware(['auth', 'verified', BoardParticipation::class, 'can:moderate'])->group(function (): void {
         Route::get('/moderation', [ModerationController::class, 'index'])->name('moderation');
-        Route::post('/moderation/unlock', [ModerationController::class, 'unlock'])->middleware('throttle:5,1')->name('moderation.unlock');
         Route::post('/moderation/{report}', [ModerationController::class, 'resolve'])->whereNumber('report')->name('moderation.resolve');
     });
 

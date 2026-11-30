@@ -110,26 +110,47 @@ class LiveBoardTest extends TestCase
         $this->assertDatabaseCount('submission_votes', 0);
     }
 
-    public function test_reports_require_a_moderator_and_an_unlocked_session(): void
+    public function test_reports_require_a_verified_moderator(): void
     {
         $member = User::factory()->create();
         $moderator = User::factory()->create();
-        $moderator->forceFill(['moderator' => true, 'moderator_secret' => 'test-secret'])->save();
+        $moderator->forceFill(['moderator' => true])->save();
         $this->actingAs($member)->post('/submit', ['type' => 'ask', 'title' => 'Reported question', 'body' => 'Body'])->assertRedirect();
         $id = DB::table('submissions')->value('id');
         $this->post('/item/'.$id.'/report', ['reason' => 'spam'])->assertRedirect();
         $this->assertDatabaseCount('board_reports', 1);
         $report = DB::table('board_reports')->value('id');
         $this->get('/moderation')->assertForbidden();
-        $this->actingAs($moderator)->get('/moderation')->assertOk()->assertDontSee('Reported question');
         $this->post('/moderation/'.$report, ['action' => 'hide', 'reason' => 'Reviewed'])->assertForbidden();
-
-        $this->withSession(['board_moderator' => [
-            'proof' => hash('sha256', $moderator->moderator_secret.$moderator->password),
-            'expires' => now()->addMinute()->timestamp,
-        ]])->post('/moderation/'.$report, ['action' => 'hide', 'reason' => 'Reviewed'])->assertRedirect('/moderation');
+        $this->actingAs($moderator)->get('/moderation')->assertOk()->assertSee('Reported question');
+        $this->post('/moderation/'.$report, ['action' => 'hide', 'reason' => 'Reviewed'])->assertRedirect('/moderation');
         $this->assertDatabaseHas('board_moderation_log', ['user_id' => $moderator->id, 'action' => 'hide']);
         $this->get('/item/'.$id)->assertNotFound();
+    }
+
+    public function test_sole_verified_account_can_be_granted_moderation_access(): void
+    {
+        $member = User::factory()->create();
+
+        $this->artisan('board:moderator', ['--only-user' => true])->assertSuccessful();
+        $this->assertDatabaseHas('users', ['id' => $member->id, 'moderator' => true]);
+
+        $anotherMember = User::factory()->create();
+        $this->artisan('board:moderator', ['--only-user' => true])->assertFailed();
+        $this->assertDatabaseHas('users', ['id' => $anotherMember->id, 'moderator' => false]);
+    }
+
+    public function test_regular_login_sets_a_persistent_thirty_day_session_cookie(): void
+    {
+        $this->freezeSecond(function (): void {
+            $member = User::factory()->create();
+            $response = $this->post('/login', ['email' => $member->email, 'password' => 'password']);
+
+            $response->assertRedirect('/');
+            $cookie = $response->getCookie(config('session.cookie'), false);
+            $this->assertNotNull($cookie);
+            $this->assertSame(now()->addDays(30)->timestamp, $cookie->getExpiresTime());
+        });
     }
 
     public function test_rss_and_search_use_live_content(): void

@@ -31,7 +31,6 @@ class SettingsController extends Controller
             DB::connection(config('session.connection'))->table(config('session.table'))
                 ->where('user_id', $user->id)->where('id', '<>', $request->session()->getId())->delete();
         }
-        $request->session()->forget('board_moderator');
         $request->session()->regenerate();
 
         return back()->with('status', __('board.password_updated'));

@@ -11,11 +11,11 @@ Use PHP 8.5 with the Laravel-required extensions and Intl, PDO PostgreSQL, XMLWr
 5. Grant the PHP-FPM account write access to `storage` and `bootstrap/cache`. Back up the database, then run `php8.5 artisan migrate --force` and `php8.5 artisan optimize`. Switch the release symlink after the checks pass.
 6. Install the Nginx template in `deploy`, adapting the PHP socket and certificate paths. Provision and validate TLS first. Run `nginx -t` before reloading. Enable the optional systemd queue worker and reload it after each release.
 7. Schedule `cd /srv/openboard/current && /usr/bin/php8.5 artisan schedule:run` every minute as the application user. This runs ranking refresh and daily reconciliation.
-8. Create and verify a real account, then run `php8.5 artisan board:moderator <email>` from a private terminal. Enroll the one-time secret in the moderator's authenticator. Re-running the command rotates the secret. Open `/moderation` with the password and a fresh code.
+8. Create and verify a real account, then run `php8.5 artisan board:moderator <email>` from a private terminal. Open `/moderation` while signed in as that verified member.
 
 ## Acceptance on staging
 
-Check `/up`, the homepage, registration, verification, password reset, submission, replies, and moderation. Test incoming email on real addresses and verify sender authentication with the SMTP provider. Test the second factor on a real authenticator. Confirm the feed begins at New with scores and voting hidden. Enable each voting flag deliberately on staging and confirm a vote, repeat request, and retraction leave the expected total.
+Check `/up`, the homepage, registration, verification, password reset, submission, replies, and moderation. Test incoming email on real addresses and verify sender authentication with the SMTP provider. Confirm the feed begins at New with scores and voting hidden. Enable each voting flag deliberately on staging and confirm a vote, repeat request, and retraction leave the expected total.
 
 Keep independent rollback copies of the previous release, shared application key, and PostgreSQL backups. Use `pg_dump -Fc` and test restoration into a separate database with `pg_restore --exit-on-error`. For an application rollback, restore the previous release symlink and restart workers. Confirm schema compatibility before rolling back application code or apply a forward fix. Never point a restore test at the production database.
 
