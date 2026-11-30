@@ -35,8 +35,8 @@
             @if (session('status'))<p role="status" class="text-xs">{{ session('status') }}</p>@endif
         </article>
 
-        <section id="discussion" class="mt-3 max-w-2xl border-t border-line pt-3" aria-labelledby="discussion-heading">
-            <h2 id="discussion-heading" class="text-sm font-bold">{{ __('post.discussion') }}</h2>
+        <section id="discussion" class="mt-6 max-w-2xl border-t border-line pt-4" aria-labelledby="discussion-heading">
+            <h2 id="discussion-heading" class="text-base font-bold">{{ __('post.discussion') }}</h2>
             @if ($item->locked_at)
                 <p class="text-xs text-muted">{{ __('board.locked') }}</p>
             @elseif (auth()->user()?->hasVerifiedEmail())
@@ -45,9 +45,9 @@
                 <a class="pagination-link text-xs" href="{{ route(auth()->check() ? 'verification.notice' : 'login') }}">{{ __('board.join_discussion') }}</a>
             @endif
             @if ($threads->has(0))
-                <ol role="list" class="mt-3 space-y-3">
+                <ol role="list" class="mt-5 divide-y divide-line [&>li]:py-3">
                     @foreach ($threads->get(0) as $comment)
-                        <x-board-comment :$comment :$threads :$ballots :$canDownvote :depth="0" />
+                        <x-board-comment :$comment :$threads :$ballots :$canDownvote :depth="0" :$pageIds :locked="(bool) $item->locked_at" :page="$comments->currentPage()" />
                     @endforeach
                 </ol>
             @else

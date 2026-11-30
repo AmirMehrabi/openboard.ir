@@ -69,10 +69,18 @@ class BoardController extends Controller
             ->whereNull('submissions.hidden_at')->select('submissions.*', 'users.name')->where('submissions.id', $post)->first();
         abort_unless($item, 404);
 
-        $comments = DB::table('comments')->join('users', 'users.id', '=', 'comments.user_id')
-            ->where('comments.submission_id', $post)->select('comments.*', 'users.name')
-            ->orderBy('comments.id')->paginate(100, ['comments.*'], 'thread')->withQueryString();
-        $threads = $comments->getCollection()->groupBy(fn ($comment) => $comments->getCollection()->contains('id', $comment->parent_id) ? $comment->parent_id : 0);
+        $query = DB::table('comments')->join('users', 'users.id', '=', 'comments.user_id')
+            ->where('comments.submission_id', $post)->select('comments.*', 'users.name');
+        $comments = (clone $query)->orderBy('comments.id')->paginate(100, ['comments.*'], 'thread')->withQueryString();
+        $pageIds = $comments->getCollection()->pluck('id')->flip();
+        $inThread = $comments->getCollection()->keyBy('id');
+        $ancestors = $inThread->pluck('parent_id')->filter()->unique()->diff($inThread->keys());
+        while ($ancestors->isNotEmpty()) {
+            $parents = (clone $query)->whereIn('comments.id', $ancestors)->get()->keyBy('id');
+            $inThread = $inThread->union($parents);
+            $ancestors = $parents->pluck('parent_id')->filter()->unique()->diff($inThread->keys());
+        }
+        $threads = $inThread->sortKeys()->groupBy(fn ($comment) => $comment->parent_id ?? 0);
         $viewer = $request->user();
         $ballots = collect();
         $vote = 0;
@@ -93,7 +101,7 @@ class BoardController extends Controller
             }
         }
 
-        return view('board.post', compact('item', 'threads', 'comments', 'vote', 'ballots', 'saved', 'canDownvote', 'hidden'));
+        return view('board.post', compact('item', 'threads', 'comments', 'vote', 'ballots', 'saved', 'canDownvote', 'hidden', 'pageIds'));
     }
 
     public function create(Request $request): RedirectResponse
@@ -147,8 +155,8 @@ class BoardController extends Controller
             $ancestor = $parent;
             for ($depth = 0; $ancestor !== null; $depth++) {
                 abort_if($depth >= 8, 422);
-                $row = DB::table('comments')->where('submission_id', $post)->whereNull('hidden_at')->find($ancestor);
-                abort_unless($row, 422);
+                $row = DB::table('comments')->where('submission_id', $post)->find($ancestor);
+                abort_unless($row && ($depth > 0 || ! $row->hidden_at), 422);
                 $ancestor = $row->parent_id;
             }
 

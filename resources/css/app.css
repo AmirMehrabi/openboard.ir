@@ -47,3 +47,14 @@
         @apply inline-flex min-h-8 items-center px-1 font-semibold text-brand-hover hover:underline;
     }
 }
+
+@layer components {
+    .comment-thread > summary .comment-collapse,
+    .comment-thread[open] > summary .comment-expand {
+        display: none;
+    }
+
+    .comment-thread[open] > summary .comment-collapse {
+        display: inline;
+    }
+}

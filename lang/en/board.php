@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'comment_thread' => 'Comment thread',
+    'thread_context' => 'Earlier context',
+    'comment_actions' => 'More',
+
     'username_taken' => 'Username is already taken.',
     'registration_received' => 'If an account was created, check your email for the verification link.',
     'remember' => 'Remember me',

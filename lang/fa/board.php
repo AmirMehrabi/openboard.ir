@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'comment_thread' => 'شاخهٔ گفتگو',
+    'thread_context' => 'دیدگاه پیشین',
+    'comment_actions' => 'بیشتر',
+
     'username_taken' => 'این نام کاربری قبلاً انتخاب شده است.',
     'registration_received' => 'اگر حساب ساخته شده باشد، پیوند تأیید را در ایمیل خود می‌بینید.',
     'remember' => 'مرا به خاطر بسپار',

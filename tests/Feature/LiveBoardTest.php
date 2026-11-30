@@ -86,6 +86,21 @@ class LiveBoardTest extends TestCase
         $this->get('/item/'.$id)->assertOk()->assertSeeInOrder(['First answer', 'Nested answer']);
     }
 
+    public function test_paginated_replies_keep_their_earlier_parent_context(): void
+    {
+        $member = User::factory()->create();
+        $this->actingAs($member)->post('/submit', ['type' => 'ask', 'title' => 'Long discussion', 'body' => 'Body'])->assertRedirect();
+        $post = DB::table('submissions')->value('id');
+        $base = ['submission_id' => $post, 'user_id' => $member->id, 'created_at' => now(), 'updated_at' => now()];
+        $parent = DB::table('comments')->insertGetId($base + ['body' => 'Original parent']);
+        DB::table('comments')->insert(array_fill(0, 99, $base + ['body' => 'Other branch']));
+        $reply = DB::table('comments')->insertGetId($base + ['body' => 'Later reply', 'parent_id' => $parent]);
+
+        $this->get('/item/'.$post.'?thread=2&lang=en')->assertOk()
+            ->assertSeeInOrder(['id="comment-'.$parent.'"', 'Earlier context', 'Original parent', 'id="comment-'.$reply.'"', 'Later reply'], false)
+            ->assertDontSee('Other branch');
+    }
+
     public function test_vote_gate_privacy_idempotency_retraction_and_reconciliation(): void
     {
         $author = User::factory()->create();
